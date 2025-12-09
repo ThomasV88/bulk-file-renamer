@@ -1,5 +1,6 @@
 import sys
 import os
+import re
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QFileDialog, QTableWidgetItem,
     QLineEdit, QLabel, QMessageBox
@@ -47,6 +48,8 @@ class MainWindow(QMainWindow, UI_CLASS):
         self.btnSelectFolder.clicked.connect(self.select_folder)
         self.btnSave.clicked.connect(self.save_changes)
         self.btnReset.clicked.connect(self.reset_changes)
+
+        self.btnReplace.clicked.connect(self.apply_find_replace)
 
         print("LBL EXISTS?", hasattr(self, "lblFolder"))
 
@@ -150,6 +153,50 @@ class MainWindow(QMainWindow, UI_CLASS):
             QMessageBox.information(self, "Hotovo", "Súbory boli úspešne premenované.")
         except Exception as e:
             QMessageBox.critical(self, "Chyba", str(e))
+
+    def apply_find_replace(self):
+        find = self.txtFind.text()
+        replace = self.txtReplace.text()
+
+        if not self.entries:
+            return
+
+        table = self.tableFiles
+
+        for row, entry in enumerate(self.entries):
+            current = entry.new_name  # veľmi dôležité → pracujeme s Novým názvom
+
+            # aplikujeme regexp
+            try:
+                new_value = re.sub(find, replace, current)
+            except re.error:
+                QMessageBox.warning(self, "Regex chyba", "Regexp výraz je neplatný.")
+                return
+
+            entry.new_name = new_value
+
+            # aktualizujeme bunku v tabuľke
+            editor = table.cellWidget(row, 1)
+            editor.blockSignals(True)
+            editor.setText(new_value)
+            editor.blockSignals(False)
+
+        # validácia po úprave
+        validate_file_entries(self.entries)
+        self.refresh_status_column()
+
+
+    def refresh_status_column(self):
+        table = self.tableFiles
+
+        for row, entry in enumerate(self.entries):
+            label = table.cellWidget(row, 3)
+            if entry.is_valid:
+                label.setText("OK")
+                label.setStyleSheet("color: green;")
+            else:
+                label.setText(entry.error_message)
+                label.setStyleSheet("color: red;")
 
 
 # -------------------------------

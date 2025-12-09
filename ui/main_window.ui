@@ -34,6 +34,40 @@
     </item>
 
     <item>
+        <layout class="QHBoxLayout" name="findReplaceLayout">
+            <item>
+            <widget class="QLabel" name="lblFind">
+                <property name="text">
+                <string>Find (regexp):</string>
+                </property>
+            </widget>
+            </item>
+            <item>
+            <widget class="QLineEdit" name="txtFind"/>
+            </item>
+
+            <item>
+            <widget class="QLabel" name="lblReplace">
+                <property name="text">
+                <string>Replace:</string>
+                </property>
+            </widget>
+            </item>
+            <item>
+            <widget class="QLineEdit" name="txtReplace"/>
+            </item>
+        </layout>
+    </item>
+
+    <item>
+      <widget class="QPushButton" name="btnReplace">
+        <property name="text">
+          <string>Replace</string>
+        </property>
+      </widget>
+    </item>
+
+    <item>
      <widget class="QTableWidget" name="tableFiles">
       <column>
        <property name="text">
